@@ -1,0 +1,11 @@
+{
+  "appId": "com.symphonikla.tambourmixer",
+  "appName": "TAMBOUR MIXER",
+  "webDir": "web",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#0b0907",
+    "preferredContentMode": "mobile"
+  }
+}

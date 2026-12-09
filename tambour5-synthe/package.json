@@ -1,0 +1,23 @@
+{
+  "name": "tambour5-synthe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TAMBOUR SYNTHE — un synthétiseur 8 pistes assignables, interface TAMBOUR·5 d'origine, moteur audio isolé",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "ipa": "bash scripts/build-ipa.sh",
+    "servir": "node scripts/servir.js 8080",
+    "unique": "python3 outils/fichier-unique.py"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "audio-ios": "file:plugins/audio-ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

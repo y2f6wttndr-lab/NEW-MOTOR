@@ -1,0 +1,10 @@
+node_modules/
+web/
+out/
+build/
+ios/
+essais/chrome-profil*/
+essais/dom*.html
+essais/*.png
+.DS_Store
+Thumbs.db

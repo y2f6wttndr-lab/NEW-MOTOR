@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0907">
+<title>TAMBOUR MIXER — sampler · fredonne · parole</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="interface/style.css">
+</head>
+<body>
+
+<header class="barre">
+  <div class="marque" aria-label="TAMBOUR MIXER">
+    <span class="marque-t">TAMBOUR</span><span class="marque-m">MIXER</span>
+    <small>8 PISTES · SAMPLER · FREDONNE · TTS</small>
+  </div>
+
+  <div class="transport">
+    <button id="btn-play" class="transport-btn play" title="Lecture (Espace)">▶</button>
+    <button id="btn-stop" class="transport-btn" title="Arrêt">■</button>
+    <label class="champ">BPM<input id="bpm" type="number" min="40" max="240" step="1" value="120"></label>
+    <label class="champ">SWING<input id="swing" type="range" min="0" max="45" value="12"><b id="swing-val">12</b></label>
+    <label class="champ">PAS
+      <span class="selecteur" id="longueur" data-options="16,32">
+        <button class="fleche" data-dir="-1" aria-label="Pas précédent">◀</button>
+        <span class="sel-valeur">16</span>
+        <button class="fleche" data-dir="1" aria-label="Pas suivant">▶</button>
+      </span>
+    </label>
+    <button id="btn-clear" class="petit" title="Effacer le motif">EFFACER</button>
+    <button id="btn-demo" class="petit" title="Recharger la démo">DÉMO</button>
+  </div>
+
+  <div class="master-bloc">
+    <span class="etiquette">MASTER</span>
+    <div class="vu-master"><i id="vu-master"></i></div>
+    <span id="master-db" class="db">−∞</span>
+  </div>
+
+  <div class="audio-bloc">
+    <span id="audio-resume" class="audio-resume">AUDIO —</span>
+    <button id="midi-learn-rapide" class="petit" title="MIDI learn en jeu">MIDI LEARN</button>
+    <button id="btn-audio" class="petit fort" title="Réglages audio">AUDIO</button>
+  </div>
+</header>
+
+<main class="atelier" id="atelier">
+
+  <section class="zone-gauche">
+
+    <section class="mixeur" aria-label="Mixeur huit pistes">
+      <div id="pistes" class="pistes"></div>
+    </section>
+
+    <section class="sequenceur" aria-label="Séquenceur seize pas">
+      <div class="seq-tete">
+        <h2>SÉQUENCEUR <small>16<sup>es</sup> · clic = pas · MAJ+clic = accent · ALT+clic = note ±</small></h2>
+        <span id="seq-position" class="seq-position">—</span>
+      </div>
+      <div class="seq-grille" id="seq-grille"></div>
+    </section>
+
+    <section class="clavier-bloc" aria-label="Clavier">
+      <div class="clavier-tete">
+        <h2>CLAVIER <small id="clavier-piste">piste 1 · BATTERIE</small></h2>
+        <div class="clavier-reglages">
+          <button id="oct-moins" class="petit">OCT −</button>
+          <span id="octave-val">C4</span>
+          <button id="oct-plus" class="petit">OCT +</button>
+          <label class="champ">VÉLOCITÉ<input id="velocite" type="range" min="10" max="127" value="108"></label>
+          <button id="sustain" class="petit" aria-pressed="false">SUSTAIN</button>
+          <button id="clavier-accord" class="petit" aria-pressed="false">ACCORD</button>
+          <span id="midi-etat" class="midi-etat">MIDI —</span>
+        </div>
+      </div>
+      <div class="clavier-scroll">
+        <div id="clavier" class="clavier"></div>
+      </div>
+    </section>
+
+  </section>
+
+  <aside class="panneau" id="panneau">
+
+    <div class="modules-barre" role="toolbar" aria-label="Modules">
+      <span class="modules-titre">MODULES</span>
+      <button class="module-btn" data-module="sampler">SAMPLER</button>
+      <button class="module-btn" data-module="fredonne">FREDONNE</button>
+      <button class="module-btn" data-module="parole">PAROLE</button>
+      <button id="module-fermer" class="petit module-fermer" hidden>← MIXEUR</button>
+    </div>
+
+    <nav class="onglets" role="tablist">
+      <button class="onglet actif" data-panneau="master" role="tab">MASTER</button>
+      <button class="onglet" data-panneau="fx" role="tab">FX</button>
+      <button class="onglet" data-panneau="dj" role="tab">DJ</button>
+      <button class="onglet" data-panneau="morph" role="tab">MORPH</button>
+      <button class="onglet" data-panneau="midi" role="tab">MIDI</button>
+      <button class="onglet" data-panneau="audio" role="tab">AUDIO</button>
+    </nav>
+
+    <div class="panneaux">
+
+      <section class="panneau-page actif" data-page="master">
+        <h3>MASTERING</h3>
+        <label class="ligne">PRÉRÉGLAGE
+          <span class="selecteur large" id="mst-preset" data-options="ÉQUILIBRÉ,PUNCH,CLUB,LO-FI CHAUD,AMBIENT,RADIO">
+            <button class="fleche" data-dir="-1" aria-label="Préréglage précédent">◀</button>
+            <span class="sel-valeur">ÉQUILIBRÉ</span>
+            <button class="fleche" data-dir="1" aria-label="Préréglage suivant">▶</button>
+          </span>
+        </label>
+        <label class="ligne">MACRO 1<input id="mst-m0" type="range" min="0" max="1" step=".01" value=".5"><b id="mst-m0-v">50</b></label>
+        <label class="ligne">MACRO 2<input id="mst-m1" type="range" min="0" max="1" step=".01" value=".5"><b id="mst-m1-v">50</b></label>
+        <label class="ligne">MACRO 3<input id="mst-m2" type="range" min="0" max="1" step=".01" value=".5"><b id="mst-m2-v">50</b></label>
+        <label class="ligne">MACRO 4<input id="mst-m3" type="range" min="0" max="1" step=".01" value=".5"><b id="mst-m3-v">50</b></label>
+        <label class="ligne">VOLUME<input id="mst-vol" type="range" min="0" max="1" step=".01" value=".78"><b id="mst-vol-v">78</b></label>
+        <label class="ligne">DRIVE<input id="mst-drive" type="range" min="0" max="1" step=".01" value=".08"><b id="mst-drive-v">8</b></label>
+        <label class="ligne">COMP. SEUIL<input id="mst-thr" type="range" min="-40" max="0" step="1" value="-12"><b id="mst-thr-v">−12</b></label>
+        <label class="ligne">COMP. AMOUNT<input id="mst-amt" type="range" min="0" max="1" step=".01" value=".35"><b id="mst-amt-v">35</b></label>
+        <div class="info-master" id="info-master">—</div>
+      </section>
+
+      <section class="panneau-page" data-page="fx">
+        <h3>EFFETS GLOBAUX</h3>
+        <p class="aide">BBD et réverbération en parallèle sur les envois des 8 tranches. Le retour passe par le bus FX.</p>
+        <h4>BBD STÉRÉO</h4>
+        <label class="ligne">TEMPS<input id="bbd-time" type="range" min="0" max="1" step=".01" value=".45"><b id="bbd-time-v">45</b></label>
+        <label class="ligne">RÉTROACTION<input id="bbd-fb" type="range" min="0" max="1" step=".01" value=".38"><b id="bbd-fb-v">38</b></label>
+        <label class="ligne">TONALITÉ<input id="bbd-tone" type="range" min="0" max="1" step=".01" value=".5"><b id="bbd-tone-v">50</b></label>
+        <label class="ligne">RETOUR<input id="bbd-ret" type="range" min="0" max="1" step=".01" value=".45"><b id="bbd-ret-v">45</b></label>
+        <label class="ligne">SYNC TEMPO<input id="bbd-sync" type="checkbox" checked></label>
+        <h4>RÉVERBÉRATION</h4>
+        <label class="ligne">TAILLE<input id="rev-size" type="range" min="0" max="1" step=".01" value=".45"><b id="rev-size-v">45</b></label>
+        <label class="ligne">AMORTISSEMENT<input id="rev-damp" type="range" min="0" max="1" step=".01" value=".5"><b id="rev-damp-v">50</b></label>
+        <label class="ligne">PRÉ-RETARD<input id="rev-pre" type="range" min="0" max="1" step=".01" value=".15"><b id="rev-pre-v">15</b></label>
+        <label class="ligne">RETOUR<input id="rev-ret" type="range" min="0" max="1" step=".01" value=".4"><b id="rev-ret-v">40</b></label>
+        <h4>EFFETS DE JEU · BUS GLOBAL</h4>
+        <label class="ligne">MIX<input id="pfx-mix" type="range" min="0" max="1" step=".01" value=".8"><b id="pfx-mix-v">80</b></label>
+        <label class="ligne">ATTAQUE<input id="pfx-att" type="range" min="0" max="1" step=".01" value=".35"><b id="pfx-att-v">35</b></label>
+        <label class="ligne">HUMAIN<input id="pfx-hum" type="range" min="0" max="1" step=".01" value=".5"><b id="pfx-hum-v">50</b></label>
+        <button id="charger-sample" class="petit" style="width:100%;margin-top:8px">CHARGER UN ÉCHANTILLON SUR LA PISTE ACTIVE</button>
+      </section>
+
+      <section class="panneau-page" data-page="dj">
+        <h3>EFFETS DJ</h3>
+        <p class="aide">Seize effets en série sur un bloc dédié, inséré sur le master avant le drive. Cliquez un pad pour l'allumer, réglez l'intensité avec le curseur.</p>
+        <div id="dj-pads" class="pads-dj"></div>
+        <label class="ligne">INTENSITÉ<input id="dj-x" type="range" min="0" max="1" step=".01" value=".5"><b id="dj-x-v">50</b></label>
+        <label class="ligne">MIX<input id="dj-mix" type="range" min="0" max="1" step=".01" value=".9"><b id="dj-mix-v">90</b></label>
+        <label class="ligne">ATTAQUE<input id="dj-att" type="range" min="0" max="1" step=".01" value=".2"><b id="dj-att-v">20</b></label>
+        <label class="ligne">HUMAIN<input id="dj-hum" type="range" min="0" max="1" step=".01" value=".3"><b id="dj-hum-v">30</b></label>
+        <button id="dj-kill" class="danger">TOUT COUPER</button>
+      </section>
+
+      <section class="panneau-page" data-page="morph">
+        <h3>MORPHING</h3>
+        <p class="aide">Figez deux états A et B, puis glissez : les niveaux, panoramiques, envois, drives, racines et réglages globaux sont interpolés en temps réel.</p>
+        <div class="morph-boutons">
+          <button id="morph-a" class="petit">A ← COURANT</button>
+          <button id="morph-b" class="petit">B ← COURANT</button>
+          <button id="morph-echange" class="petit">A ↔ B</button>
+        </div>
+        <input id="morph" type="range" min="0" max="1" step=".001" value="0" class="morph-curseur">
+        <div class="morph-legende"><span>A</span><b id="morph-val">0 %</b><span>B</span></div>
+        <div class="morph-etats">
+          <div><h4>ÉTAT A</h4><pre id="morph-a-desc">non figé</pre></div>
+          <div><h4>ÉTAT B</h4><pre id="morph-b-desc">non figé</pre></div>
+        </div>
+        <button id="morph-reset" class="petit">REMETTRE A</button>
+      </section>
+
+      <section class="panneau-page" data-page="midi">
+        <h3>CONTRÔLE MIDI</h3>
+        <p class="aide">Tous les réglages sont assignables : niveau, pan, envoi, drive, mute, solo, FX, effets globaux, DJ, morphing, transport. Apprenez un contrôle en trois gestes, sans menu déroulant.</p>
+
+        <div class="midi-barre">
+          <span class="selecteur large" id="midi-entree">
+            <button class="fleche" data-dir="-1" aria-label="Entrée MIDI précédente">◀</button>
+            <span class="sel-valeur">TOUTES</span>
+            <button class="fleche" data-dir="1" aria-label="Entrée MIDI suivante">▶</button>
+          </span>
+          <span class="selecteur" id="midi-canal">
+            <button class="fleche" data-dir="-1" aria-label="Canal MIDI précédent">◀</button>
+            <span class="sel-valeur">TOUS</span>
+            <button class="fleche" data-dir="1" aria-label="Canal MIDI suivant">▶</button>
+          </span>
+        </div>
+
+        <div class="midi-actions">
+          <button id="midi-learn" class="fort">APPRENDRE</button>
+          <button id="midi-stop-learn" class="petit">STOP</button>
+          <button id="midi-effacer" class="danger">TOUT EFFACER</button>
+        </div>
+        <div id="midi-etat-apprentissage" class="midi-etat-apprentissage">prêt · aucun apprentissage</div>
+        <pre id="midi-moniteur" class="moniteur">dernier message : —</pre>
+
+        <h4>CIBLES ASSIGNABLES</h4>
+        <div id="midi-cibles" class="midi-cibles"></div>
+
+        <p class="aide petite">Astuce : en mode APPRENDRE, le prochain contrôle que vous touchez dans l'interface devient la cible ; le prochain message MIDI (CC ou note) le mappe. Les notes non mappées continuent de jouer le clavier.</p>
+      </section>
+
+      <section class="panneau-page" data-page="audio">
+        <h3>RÉGLAGES AUDIO</h3>
+        <p class="aide">Choisissez le tampon et la fréquence, puis appliquez : le contexte audio est recréé. Les valeurs réelles sont lues dans le navigateur et, sur iPad, dans AVAudioSession.</p>
+        <label class="ligne">TAMPON (échantillons)
+          <span class="selecteur large" id="audio-tampon">
+            <button class="fleche" data-dir="-1" aria-label="Tampon précédent">◀</button>
+            <span class="sel-valeur">128 éch.</span>
+            <button class="fleche" data-dir="1" aria-label="Tampon suivant">▶</button>
+          </span>
+        </label>
+        <label class="ligne">FRÉQUENCE (Hz)
+          <span class="selecteur large" id="audio-frequence">
+            <button class="fleche" data-dir="-1" aria-label="Fréquence précédente">◀</button>
+            <span class="sel-valeur">48 000 Hz</span>
+            <button class="fleche" data-dir="1" aria-label="Fréquence suivante">▶</button>
+          </span>
+        </label>
+        <label class="ligne">LATENCE
+          <span class="selecteur large" id="audio-latence">
+            <button class="fleche" data-dir="-1" aria-label="Latence précédente">◀</button>
+            <span class="sel-valeur">MINIMALE</span>
+            <button class="fleche" data-dir="1" aria-label="Latence suivante">▶</button>
+          </span>
+        </label>
+        <label class="ligne">QUALITÉ MOTEUR
+          <span class="selecteur large" id="audio-qualite">
+            <button class="fleche" data-dir="-1" aria-label="Qualité précédente">◀</button>
+            <span class="sel-valeur">HAUTE</span>
+            <button class="fleche" data-dir="1" aria-label="Qualité suivante">▶</button>
+          </span>
+        </label>
+        <div class="audio-boutons">
+          <button id="audio-appliquer" class="fort">APPLIQUER ET RELANCER</button>
+          <button id="audio-defaut" class="petit">DÉFAUT 48 kHz / 128</button>
+        </div>
+        <h4>RÉEL</h4>
+        <dl class="mesures">
+          <dt>Fréquence du contexte</dt><dd id="mes-freq">—</dd>
+          <dt>Tampon demandé</dt><dd id="mes-tampon-demande">—</dd>
+          <dt>Tampon réel (navigateur)</dt><dd id="mes-tampon-reel">—</dd>
+          <dt>Latence de base</dt><dd id="mes-base">—</dd>
+          <dt>Latence de sortie</dt><dd id="mes-sortie">—</dd>
+          <dt>État du contexte</dt><dd id="mes-etat">—</dd>
+          <dt>Charge (estimation)</dt><dd id="mes-charge">—</dd>
+          <dt>Décrochages</dt><dd id="mes-decroches">0</dd>
+          <dt>AVAudioSession</dt><dd id="mes-natif">—</dd>
+        </dl>
+        <div class="audio-boutons">
+          <button id="audio-test" class="petit">TEST DE CHARGE 8 s</button>
+          <button id="audio-journal-vider" class="petit">VIDER LE JOURNAL</button>
+        </div>
+        <pre id="journal-audio" class="journal"></pre>
+        <p class="aide petite">Un tampon trop court (32–64) ou une fréquence trop basse (22 050) fait travailler le processeur plus longtemps par bloc : c'est là qu'on entend les craquements. Le journal note chaque changement et chaque décrochage.</p>
+      </section>
+
+      <section class="panneau-page module-page" data-page="sampler" id="page-sampler">
+        <div class="module-tete">
+          <h3>SAMPLER <small>64 pads · 4 banques · import, micro, découpe, boucle</small></h3>
+          <div class="module-actions">
+            <span class="selecteur" id="smp-banque">
+              <button class="fleche" data-dir="-1" aria-label="Banque précédente">◀</button>
+              <span class="sel-valeur">BANQUE A</span>
+              <button class="fleche" data-dir="1" aria-label="Banque suivante">▶</button>
+            </span>
+            <button id="smp-import" class="petit fort">IMPORTER</button>
+            <button id="smp-record" class="petit">● MICRO</button>
+            <button id="smp-jouer-piste" class="petit">JOUER SUR TX</button>
+          </div>
+        </div>
+        <div class="smp-corps">
+          <div class="smp-gauche">
+            <div id="smp-pads" class="smp-pads"></div>
+            <div class="smp-pad-infos" id="smp-pad-infos">AUCUN SON · importez un fichier ou enregistrez au micro</div>
+          </div>
+          <div class="smp-droite">
+            <div class="smp-onde-bloc">
+              <canvas id="smp-onde" width="880" height="190" aria-label="Forme d'onde"></canvas>
+              <div class="smp-onde-legende"><span>DÉBUT</span><span>BOUCLE</span><span>FIN</span></div>
+            </div>
+            <div class="smp-commandes">
+              <button id="smp-ecouter" class="petit fort">ÉCOUTER</button>
+              <span class="selecteur" id="smp-decoupe-n">
+                <button class="fleche" data-dir="-1" aria-label="Moins de tranches">◀</button>
+                <span class="sel-valeur">16</span>
+                <button class="fleche" data-dir="1" aria-label="Plus de tranches">▶</button>
+              </span>
+              <button id="smp-decouper" class="petit">DÉCOUPER</button>
+              <button id="smp-vers-motif" class="petit">VERS LE MOTIF</button>
+              <button id="smp-normaliser" class="petit">NORMALISER</button>
+              <button id="smp-racine" class="petit">RACINE AUTO</button>
+              <button id="smp-recadrer" class="petit">RECADRER</button>
+              <button id="smp-effacer" class="petit danger">EFFACER</button>
+              <button id="smp-tout-effacer" class="petit danger">TOUT EFFACER</button>
+            </div>
+            <div class="smp-params" id="smp-params"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panneau-page module-page" data-page="fredonne" id="page-fredonne">
+        <div class="module-tete">
+          <h3>FREDONNE <small>une voix au micro → des notes → le séquenceur ou un fichier .mid</small></h3>
+          <div class="module-actions">
+            <span class="selecteur" id="fred-mode">
+              <button class="fleche" data-dir="-1" aria-label="Mode précédent">◀</button>
+              <span class="sel-valeur">MÉLODIE</span>
+              <button class="fleche" data-dir="1" aria-label="Mode suivant">▶</button>
+            </span>
+            <span class="selecteur" id="fred-duree">
+              <button class="fleche" data-dir="-1" aria-label="Durée précédente">◀</button>
+              <span class="sel-valeur">2 MESURES</span>
+              <button class="fleche" data-dir="1" aria-label="Durée suivante">▶</button>
+            </span>
+            <span class="selecteur" id="fred-racine">
+          <button class="fleche" data-dir="-1" aria-label="Racine précédente">◀</button>
+          <span class="sel-valeur">AUTO</span>
+          <button class="fleche" data-dir="1" aria-label="Racine suivante">▶</button>
+        </span>
+        <span class="selecteur" id="fred-piste">
+          <button class="fleche" data-dir="-1" aria-label="Piste précédente">◀</button>
+          <span class="sel-valeur">T1</span>
+          <button class="fleche" data-dir="1" aria-label="Piste suivante">▶</button>
+        </span>
+        <span class="selecteur" id="fred-grille">
+              <button class="fleche" data-dir="-1" aria-label="Grille précédente">◀</button>
+              <span class="sel-valeur">1/16</span>
+              <button class="fleche" data-dir="1" aria-label="Grille suivante">▶</button>
+            </span>
+            <span class="selecteur" id="fred-gamme">
+              <button class="fleche" data-dir="-1" aria-label="Gamme précédente">◀</button>
+              <span class="sel-valeur">AUTO</span>
+              <button class="fleche" data-dir="1" aria-label="Gamme suivante">▶</button>
+            </span>
+            <span class="selecteur" id="fred-octave">
+              <button class="fleche" data-dir="-1" aria-label="Octave précédente">◀</button>
+              <span class="sel-valeur">0</span>
+              <button class="fleche" data-dir="1" aria-label="Octave suivante">▶</button>
+            </span>
+            <label class="champ fred-compte"><input id="fred-compte" type="checkbox" checked> COMPTE</label>
+          </div>
+        </div>
+        <div class="fred-corps">
+          <div class="fred-prises">
+            <div class="fred-niveau"><span>NIVEAU</span><i id="fred-niveau"></i></div>
+            <canvas id="fred-onde" width="880" height="70" aria-label="Prise audio"></canvas>
+            <canvas id="fred-notes" width="880" height="230" aria-label="Notes transcrites"></canvas>
+          </div>
+          <div class="fred-edit" id="fred-edit">
+            <span id="fred-sel" class="fred-sel">NOTE —</span>
+            <button id="fred-moins" class="petit">−1</button>
+            <button id="fred-plus" class="petit">+1</button>
+            <button id="fred-oct-moins" class="petit">−12</button>
+            <button id="fred-oct-plus" class="petit">+12</button>
+            <button id="fred-tonique" class="petit">TONIQUE</button>
+            <button id="fred-suppr" class="petit danger">SUPPRIMER</button>
+            <label class="champ fred-velocite">VÉLOCITÉ<input id="fred-vel" type="range" min="10" max="100" value="90"><b id="fred-vel-v">90</b></label>
+            <button id="fred-boucle" class="petit">BOUCLE</button>
+            <button id="fred-undo" class="petit">↶</button>
+            <button id="fred-redo" class="petit">↷</button>
+            <button id="fred-json" class="petit">EXPORT JSON</button>
+            <button id="fred-ouvrir" class="petit">OUVRIR JSON</button>
+          </div>
+          <div class="fred-bas">
+            <div id="fred-liste" class="fred-liste"></div>
+            <div id="fred-infos" class="fred-infos">aucune prise · touchez MICRO pour fredonner</div>
+          </div>
+          <div class="fred-actions">
+            <button id="fred-micro" class="petit fort">● MICRO</button>
+            <button id="fred-stop" class="petit">STOP</button>
+            <button id="fred-jouer" class="petit">JOUER</button>
+            <button id="fred-vers-motif" class="petit">VERS LE SÉQUENCEUR</button>
+            <button id="fred-midi" class="petit">EXPORT .MID</button>
+            <button id="fred-effacer" class="petit danger">EFFACER</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panneau-page module-page" data-page="parole" id="page-parole">
+        <div class="module-tete">
+          <h3>PAROLE <small>text to speech · synthèse par formants · français simplifié</small></h3>
+          <div class="module-actions">
+            <button id="tts-piste" class="petit fort">SUR LA PISTE ACTIVE</button>
+            <button id="tts-dire" class="petit">▶ ÉCOUTER</button>
+            <button id="tts-pad" class="petit">● SUR LE PAD</button>
+            <button id="tts-stop" class="petit danger">STOP</button>
+          </div>
+        </div>
+        <div class="tts-corps">
+          <div class="tts-gauche">
+            <label class="tts-texte">TEXTE À DIRE
+              <textarea id="tts-texte" maxlength="120" rows="3" placeholder="bonjour, je suis le tambour…"></textarea>
+            </label>
+            <div class="tts-presets" id="tts-presets"></div>
+            <div class="tts-presets" id="tts-voix"></div>
+            <div class="tts-params" id="tts-params"></div>
+            <div class="tts-azerty" id="tts-azerty"></div>
+          </div>
+          <div class="tts-droite">
+            <div class="tts-fiche">
+              <h3 id="tts-titre">PAROLE</h3>
+              <p id="tts-info">Le texte est prononcé depuis le début à chaque note, à la hauteur jouée. Deux formants et des consonnes bruitées : une voix de machine, pas un enregistrement.</p>
+              <div class="tts-pistes" id="tts-pistes"></div>
+              <div class="tts-clavier" id="tts-clavier"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+</main>
+
+<footer class="pied">
+  <span id="statut">prêt</span>
+  <span class="pied-droite">TAMBOUR MIXER · moteur audio isolé · GPL-3.0</span>
+</footer>
+
+<input id="fichier-sample" type="file" accept="audio/*" hidden>
+<input id="fred-json-file" type="file" accept="application/json,.json" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+// diagnostic : une erreur de démarrage s'affiche dans le DOM au lieu de laisser un écran muet.
+window.__ERREURS__ = [];
+function __noterErreur(message) {
+  window.__ERREURS__.push(String(message));
+  document.documentElement.dataset.erreur = String(message).slice(0, 300);
+  const z = document.getElementById('statut');
+  if (z) z.textContent = 'erreur : ' + message;
+}
+window.addEventListener('error', (e) => __noterErreur((e && e.message) || 'erreur inconnue'));
+window.addEventListener('unhandledrejection', (e) => __noterErreur((e && e.reason && (e.reason.message || e.reason)) || 'promesse rejetée'));
+</script>
+<script src="moteur/batterie.js"></script>
+<script src="moteur/kit-batterie.js"></script>
+<script src="moteur/fredonne-midi.js"></script>
+<script src="moteur/engine/tambour-audio.js"></script>
+<script src="moteur/modules.js"></script>
+<script src="moteur/modules/module-echantillons.js"></script>
+<script src="moteur/modules/module-tts.js"></script>
+<script src="interface/logique.js"></script>
+<script src="interface/midi.js"></script>
+<script src="interface/sampler.js"></script>
+<script src="interface/fredonne.js"></script>
+<script src="interface/tts.js"></script>
+<script src="interface/app.js"></script>
+</body>
+</html>

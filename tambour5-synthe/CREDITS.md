@@ -1,0 +1,27 @@
+# Crédits et licence
+
+TAMBOUR·5 est distribué sous licence **GPL-3.0** (https://www.gnu.org/licenses/gpl-3.0.html).
+
+## Ce que TAMBOUR·5 reprend
+
+- **JIANT FM** — firmware libre pour le M-VAVE FM-1, par juanjiant-bit, GPL-3.0.
+  https://github.com/juanjiant-bit/JIANT
+  Les modules VOIX et ANIMAUX suivent l'architecture décrite dans le manuel de JIANT :
+  pages et noms de boutons, modes, plages de réglage, comportement (vibrato, glissé en S,
+  chœur, rythme d'appel, loi de Dolbear, niveleur toujours actif).
+  Le code de TAMBOUR·5 est réécrit : il ne copie pas le code source de JIANT.
+- **Felucca** — firmware multi-moteur pour le M-VAVE FM-1, par Hügelton Instruments (Leo Kuroshita), GPL-3.0.
+  JIANT est un fork de Felucca. https://github.com/hugelton/Felucca
+- **klattsch** — synthèse à formants, par Tony Gies, licence MIT (base du moteur VOICE de JIANT).
+  https://github.com/tgies/klattsch
+- Données de formants : D. H. Klatt (1980), *Software for a cascade/parallel formant synthesizer* ;
+  J. Hillenbrand et al. (1995), *Acoustic characteristics of American English vowels*.
+
+## Ce qui est propre à TAMBOUR·5
+
+- Moteur de batterie (repris de TAMBOUR·4), nouveaux algorithmes et couches.
+- Nappes, FM 4 opérateurs, effets, séquenceur, génération aléatoire par style.
+- Valeurs des presets : les noms de presets ANIMAL et VOIX reprennent ceux de JIANT,
+  mais leurs réglages ont été faits pour TAMBOUR·5.
+- Les banques de mots de JIANT (306 mots espagnols, 272 anglais, 169 japonais) et son dictionnaire
+  anglais ne sont **pas** inclus. TAMBOUR·5 lit le texte par règles d'orthographe.

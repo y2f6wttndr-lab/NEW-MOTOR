@@ -1,0 +1,101 @@
+# Compile TAMBOUR SYNTHE en IPA NON SIGNÉE sur un Mac de GitHub.
+name: TAMBOUR SYNTHE (IPA non signée)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tambour5-synthe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntaxe
+        run: |
+          node --check moteur/moteur.js
+          node --check moteur/engine/tambour-audio.js
+          node --check moteur/engine/worklet.js
+          node --check interface/ui-base.js
+      - name: Fichier unique
+        run: python3 outils/fichier-unique.py
+
+  ipa:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Outils
+        run: |
+          xcodebuild -version
+          node -v
+
+      - name: Dossier web et dépendances
+        run: |
+          rm -rf web out build
+          mkdir -p web
+          cp index.html web/
+          cp -R interface web/
+          cp -R moteur web/
+          cp -R fonts web/
+          cp midi-ios.js web/
+          npm install
+
+      - name: Projet iOS, micro et compilation
+        run: |
+          if [ ! -d ios/App ]; then npx cap add ios; fi
+          npx cap sync ios
+          PLIST=ios/App/App/Info.plist
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'TAMBOUR SYNTHE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 'TAMBOUR SYNTHE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST"
+          fi
+          set +e
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+          STATUT=$?
+          if [ $STATUT -ne 0 ]; then
+            xcodebuild -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
+              -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            STATUT=$?
+          fi
+          exit $STATUT
+
+      - name: Emballage IPA
+        run: |
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -d "$APP" || { echo "App.app introuvable"; exit 1; }
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry TAMBOUR-SYNTHE.ipa Payload
+          ls -lh TAMBOUR-SYNTHE.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAMBOUR-SYNTHE-ipa-${{ github.run_number }}
+          path: out/TAMBOUR-SYNTHE.ipa
+          retention-days: 14
