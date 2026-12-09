@@ -43,7 +43,12 @@ TB_MODULE({
     'SQUELCH': { wave: 0, acut: 0.15, ares: 0.94, envm: 0.88, adec: 0.22, acc: 0.9, dist: 0.32 },
     'CARRÉ ROND': { wave: 1, acut: 0.36, ares: 0.4, envm: 0.35, adec: 0.6, acc: 0.45, dist: 0.06 },
     'HARDFLOOR': { wave: 0, acut: 0.22, ares: 0.86, envm: 0.78, adec: 0.44, acc: 0.8, dist: 0.7 },
-    'SOUS-MARIN': { wave: 1, acut: 0.12, ares: 0.7, envm: 0.4, adec: 0.8, acc: 0.5, dist: 0.1 } },
+    'SOUS-MARIN': { wave: 1, acut: 0.12, ares: 0.7, envm: 0.4, adec: 0.8, acc: 0.5, dist: 0.1 },
+    'ACID LUNE': { wave: 0, acut: 0.2, ares: 0.9, envm: 0.7, adec: 0.5, acc: 0.6, dist: 0.28 },
+    'SILVER 303': { wave: 1, acut: 0.32, ares: 0.45, envm: 0.5, adec: 0.62, acc: 0.4, dist: 0.08 },
+    'PULSAR': { wave: 0, acut: 0.18, ares: 0.82, envm: 0.85, adec: 0.3, acc: 0.85, dist: 0.5 },
+    'CHROME': { wave: 1, acut: 0.4, ares: 0.55, envm: 0.35, adec: 0.45, acc: 0.3, dist: 0.18 },
+    'ORAGE': { wave: 0, acut: 0.12, ares: 0.88, envm: 0.65, adec: 0.7, acc: 0.55, dist: 0.4 } },
 
   // ---- le son, dans le worklet (texte autonome : n'utilise que E) ----
   dsp: function (E) {

@@ -40,7 +40,11 @@ TB_MODULE({
     'PAROLE': { phrase: 2, buzz: 0.8, breath: 0.15, formant_q: 0.6, decay: 0.4, cons: 0.6, dist: 0.1 },
     'ROBOT': { phrase: 5, buzz: 0.95, breath: 0, formant_q: 0.9, decay: 0.25, cons: 0.5, dist: 0.7 },
     'FANTÔME': { phrase: 7, buzz: 0.15, breath: 0.85, formant_q: 0.5, decay: 0.7, cons: 0.8, dist: 0 },
-    'ALERTE': { phrase: 6, buzz: 0.9, breath: 0.1, formant_q: 0.75, decay: 0.2, cons: 0.7, dist: 0.45 } },
+    'ALERTE': { phrase: 6, buzz: 0.9, breath: 0.1, formant_q: 0.75, decay: 0.2, cons: 0.7, dist: 0.45 },
+    'RADIO': { phrase: 1, buzz: 0.7, breath: 0.2, formant_q: 0.7, decay: 0.3, cons: 0.6, dist: 0.45 },
+    'CHANTEUR': { phrase: 2, buzz: 0.55, breath: 0.12, formant_q: 0.55, decay: 0.45, cons: 0.75, dist: 0.12 },
+    'MACHINE': { phrase: 5, buzz: 0.95, breath: 0.05, formant_q: 0.9, decay: 0.2, cons: 0.5, dist: 0.65 },
+    'SOUFFLE': { phrase: 4, buzz: 0.2, breath: 0.9, formant_q: 0.45, decay: 0.7, cons: 0.85, dist: 0.05 } },
 
   // ---- le son, dans le worklet (texte autonome : n'utilise que E) ----
   dsp: function (E) {

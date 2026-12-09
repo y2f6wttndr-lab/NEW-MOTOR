@@ -257,6 +257,7 @@ const UI = (() => {
     press(rec, { tap: () => CTRL.fire('rec'), long: () => menu(rec, 'rec'), id: 'rec' });
     press(und, { tap: () => CTRL.fire('undo'), long: () => menu(und, 'undo'), id: 'undo' });
     const mem = key(54, 40, 'k_small', 'k_small_on', 'MÉMOIRE', { cls: 'memk', aria: 'Mémoire : sons et séquences' });
+    mem.style.display = 'none';   // [CLAVIER] la mémoire est maintenant dans l'écran CLAVIER
     press(mem, { tap: () => MEM.open(mem), tip: 'MÉMOIRE : SONS, KITS, PATTERNS (16 du song), SONGS, BOUCLES, AMBIANCES (aussi page RÉGLAGES ■8 du SMC)' });
     // [DJ] écran DJ (platines, pads, crossfader) : toucher = y aller ou revenir à la page en cours
     const djk = key(40, 40, 'k_small', 'k_small_on', 'DJ', { cls: 'djk', aria: 'Écran DJ : platines, pads, crossfader' });
@@ -398,6 +399,8 @@ const UI = (() => {
   // ---------- démarrage ----------
   async function start() {
     const ov = document.getElementById('start');
+    const crt = document.getElementById('crt-boot');
+    if (crt) { crt.classList.remove('gone'); void crt.offsetWidth; crt.classList.add('on'); setTimeout(() => { crt.classList.remove('on'); setTimeout(() => crt.classList.add('gone'), 450); }, 1800); }
     // [TÉLÉCOMMANDE] aucun son ici : le moteur audio ne démarre pas ; seul le MIDI s'ouvre (les gestes partent vers l'autre iPad)
     if (typeof NET !== 'undefined' && NET.remote) {
       ov.classList.add('gone'); setTimeout(() => ov.remove(), 600);
@@ -448,8 +451,31 @@ const UI = (() => {
     economie();
     ov.classList.add('gone'); setTimeout(() => ov.remove(), 600);
     if (navigator.requestMIDIAccess && localStorage.getItem('tambour5.midi') !== 'non') MIDI.enable();
-    if (typeof ROLE !== 'undefined' && ROLE.proposer) setTimeout(() => ROLE.proposer(), 700);   // [NIVEAUX] iPad de niveau B : proposer 4 PISTES
+    if (typeof ROLE !== 'undefined' && ROLE.proposer) setTimeout(() => ROLE.proposer(), 700);
+    setTimeout(signature, 450);   // [NIVEAUX] iPad de niveau B : proposer 4 PISTES
   }
+  // [SIGNATURE] aucun transport au démarrage : un accord bref + une voix disent TAMBOUR.
+  function signature() {
+    try { if (localStorage.getItem('tambour5.signature') === 'non') return; } catch (e) { /* rien */ }
+    try {
+      const ctx = TB.ctx; if (ctx) {
+        const t = ctx.currentTime, g = ctx.createGain(), o = ctx.createOscillator();
+        o.type = 'triangle'; o.frequency.setValueAtTime(196, t); o.frequency.exponentialRampToValueAtTime(294, t + .35);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .8);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .85);
+      }
+    } catch (e) { /* audio indisponible */ }
+    try {
+      const S = window.speechSynthesis; if (!S) return;
+      S.cancel();
+      const u = new SpeechSynthesisUtterance('TAMBOUR');
+      u.lang = 'fr-FR'; u.rate = .82; u.pitch = .78; u.volume = .8;
+      const v = (S.getVoices() || []).find((x) => /fr/i.test(x.lang));
+      if (v) u.voice = v;
+      S.speak(u);
+    } catch (e) { /* voix indisponible */ }
+  }
+
   // [MODULE DJ] filet de sécurité : une session restée en « enregistrement + lecture » sans entrée ouverte n'a pas de
   // sortie utile sur iPad (le récepteur n'existe pas) : le son ne sort qu'au casque et le mode silencieux le coupe.
   // On ne touche à rien si une entrée sert, ni si la sortie est déjà un appareil externe (platine, casque, ligne).
@@ -559,6 +585,29 @@ const UI = (() => {
     window.addEventListener('pagehide', () => { TB.save(); CTRL.saveUI(); try { MIDI.ledsOff(); } catch (e) { /* rien */ } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { TB.save(); CTRL.saveUI(); } });
     const ov = document.getElementById('start');
+    // [RÔLE] choix AVANT le démarrage du moteur : évite de charger un rôle lourd par accident.
+    if (typeof ROLE !== 'undefined' && ROLE.list) {
+      const roles = ROLE.list();
+      if (roles.length) {
+        const box = h('div', { class: 'st-roles' });
+        box.append(h('div', { class: 'st-roles-t' }, 'RÔLE DE DÉMARRAGE'));
+        const row = h('div', { class: 'st-roles-r' });
+        roles.forEach((R) => {
+          const b = h('button', { class: 'st-role', type: 'button' }, R.n);
+          const pick = (e) => {
+            e.preventDefault(); e.stopPropagation();
+            try { localStorage.setItem('tambour5.role', R.id); } catch (x) { /* rien */ }
+            b.disabled = true;
+            start();
+          };
+          b.addEventListener('pointerup', pick);
+          b.addEventListener('click', (e) => e.preventDefault());
+          row.append(b);
+        });
+        box.append(row, h('div', { class: 'st-roles-n' }, 'Choisissez avant le moteur. Vous pourrez changer dans RÉGLAGES › DÉVELOPPEUR.'));
+        ov.querySelector('.card').append(box);
+      }
+    }
     ov.addEventListener('pointerup', start, { once: true });
     requestAnimationFrame(frame);
   }

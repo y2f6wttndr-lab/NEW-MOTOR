@@ -135,7 +135,9 @@ const PAROLE = (() => {
       voixBox.replaceChildren(voixP.el);
     };
     const onglets = KIT.puces([['texte', 'TEXTE'], ['regl', 'RÉGLAGES']].map(([v, n]) => ({ n, v, id: 'parole:onglet:' + v })), () => (B().onglet === 'regl' ? 'regl' : 'texte'), (v) => CTRL.fire('parole:onglet:' + v), { cls: 'fre-onglets' });
-    const inp = h('input', { class: 'par-txt', type: 'text', maxlength: 120, placeholder: 'TAPEZ LA PHRASE', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+    const inp = h('input', { class: 'par-txt', type: 'text', maxlength: 120, placeholder: 'TAPEZ LA PHRASE', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: 'text', enterkeyhint: 'done' });
+    inp.addEventListener('keydown', (e) => e.stopPropagation());
+    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 120);
     inp.addEventListener('input', () => ecrire(inp.value));
     inp.addEventListener('change', () => { TB.commit(); TB.save(); });
     // clavier AZERTY de l'écran : il écrit seulement
@@ -144,7 +146,7 @@ const PAROLE = (() => {
     az.append(KIT.boutons([{ n: 'ESPACE', id: 'parole:espace', tap: () => CTRL.fire('parole:espace') }, { n: '⌫', aria: 'EFFACER UNE LETTRE', id: 'parole:retour', tap: () => CTRL.fire('parole:retour') },
       { n: 'TOUT EFFACER', id: 'parole:vider', tap: () => CTRL.fire('parole:vider') }], { cls: 'par-rang' }).el);
     const lignes = REGL.map(([k, n]) => KIT.ligne(() => (estTts() ? 'p:' + B().piste + ':' + k : null), n));
-    const pTexte = h('div', { class: 'fre-p' }, inp, az), pRegl = h('div', { class: 'fre-p par-regl' }, ...lignes.map((l) => l.el));
+    const pTexte = h('div', { class: 'fre-p' }, inp, h('div', { class: 'fre-aide' }, 'CLAVIER DU SYSTÈME · TOUCHEZ LE CHAMP POUR TAPER')), pRegl = h('div', { class: 'fre-p par-regl' }, ...lignes.map((l) => l.el));
     const el = h('div', { class: 'ech-v ech-v8 par fre' }, actions.el, etat,
       h('div', { class: 'fre-l' }, lab('PISTE'), pistes.el), h('div', { class: 'fre-l' }, lab('VOIX'), voixBox, voixAct.el), onglets.el, pTexte, pRegl);
     refaireVoix();

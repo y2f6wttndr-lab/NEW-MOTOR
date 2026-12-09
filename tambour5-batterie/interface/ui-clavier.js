@@ -105,6 +105,19 @@ const KEYS = (() => {
     const recK = key(70, 44, 'k_rec', 'k_rec_on', 'REC', { aria: 'Armer la piste choisie' });
     press(recK, { tap: () => { CTRL.fire('arm:' + ST.sel); if (ST.arm[ST.sel] && !TB.playing && KB.mode === 0) toast('PISTE ARMÉE · LANCEZ LA LECTURE ▶ POUR ENREGISTRER EN DIRECT (OU CHOISISSEZ PAS À PAS ICI)'); } });
     const snapK = key(84, 44, 'k_sel', 'k_sel_on', 'SUR GAMME', { aria: 'Ramener les touches sur la gamme' });
+    const memK = key(90, 44, 'k_small', 'k_small_on', 'MÉMOIRE', { aria: 'Mémoire : sons, kits, patterns, songs, boucles, ambiances' });
+    press(memK, { tap: () => MEM.open(memK), tip: 'MÉMOIRE : SONS, KITS, PATTERNS, SONGS, BOUCLES, AMBIANCES' });
+    const ttsK = key(70, 44, 'k_small', 'k_small_on', 'TTS', { aria: 'Text to speech : phrase, voix, écoute, enregistrement sur le pad' });
+    press(ttsK, { tap: () => {
+      if (typeof PAROLE === 'undefined') { toast('TEXTE-PAROLE ABSENT'); return; }
+      UI.pop(ttsK, (p) => {
+        p.classList.add('wide', 'xwide');
+        p.append(h('div', { class: 'pop-t' }, 'TEXTE-PAROLE · TTS'));
+        const m = PAROLE.vue({ pad: () => ({ B: 0, k: 0, nom: 'A1' }) });
+        m.el.classList.add('on'); p.append(m.el); if (m.sync) m.sync();
+        setTimeout(() => { const q = p.querySelector('.par-txt'); if (q) { try { q.focus({ preventScroll: true }); } catch (e) {} } }, 150);
+      });
+    }, tip: 'TTS : ÉCRIRE UNE PHRASE, CHOISIR LA VOIX, ÉCOUTER, ENREGISTRER SUR LE PAD' });
     press(snapK, { tap: () => { KB.snap = KB.snap ? 0 : 1; if (KB.snap && !tonOn()) toast('ACCORDAGE COUPÉ · CHOISISSEZ UNE GAMME À GAUCHE'); } });
     const head = h('div', { class: 'kb-head' }, h('span', { class: 'sec-t' }, 'PISTE'), ...tk, h('div', { class: 'vsep' }),
       h('span', { class: 'sec-t' }, 'OCTAVE'), oL, octV, oR, h('div', { class: 'vsep' }), recK, snapK);
@@ -264,7 +277,8 @@ const KEYS = (() => {
     press(pinK, { tap: () => CTRL.fire('kbpin'), id: 'kbpin' });
     head.append(zoneK, pinK);
     const mid = h('div', { class: 'kb-mid' }, tBox, rBox);
-    const el = h('section', { class: 'scr clav' }, head, mid, h('div', { class: 'kbd-case' }, kbd));
+    const tools = h('div', { class: 'kb-tools' }, memK, ttsK);
+    const el = h('section', { class: 'scr clav' }, head, tools, mid, h('div', { class: 'kbd-case' }, kbd));
     let lastSig = '';
     layout();
     return {

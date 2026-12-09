@@ -289,6 +289,7 @@ const MIDI = (() => {
     return null;
   }
   function learnStart(target) {
+    if (typeof LEARNLOCK !== 'undefined' && LEARNLOCK.blocked(target)) { try { UI.toast('LEARN BLOQUÉ POUR CE PARAMÈTRE'); } catch (e) {} return; }
     M.tail = null; M.learn = { target, t0: performance.now() };
     if (!M.ok) enable();
     CTRL.emit('learn');

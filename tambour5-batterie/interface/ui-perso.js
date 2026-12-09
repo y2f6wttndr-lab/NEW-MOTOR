@@ -11,7 +11,7 @@
 const PERSO = (() => {
   'use strict';
   const { h, key, press, seg, pop, pbtn, toast, clamp, closePop } = UI;
-  const G = 20, W = 1100, H = 600, COLS = [CTRL.amb(), '#E8343B', '#46C35A', '#33C8D8', '#3F7CF0', '#9B5CF0', '#E85CB4', '#F5E6C8'];
+  const G = 20, COLS = [CTRL.amb(), '#E8343B', '#46C35A', '#33C8D8', '#3F7CF0', '#9B5CF0', '#E85CB4', '#F5E6C8'];
   // catalogue : type, nom, taille par défaut (en cases de 20 px), réglages par défaut
   const CAT = [
     ['knob', 'MOLETTE', 4, 5, { id: 'lvl:0' }], ['fader', 'FADER', 3, 10, { id: 'lvl:0' }], ['hfader', 'FADER HORIZONTAL', 12, 3, { id: 'dj:xf' }],
@@ -25,13 +25,14 @@ const PERSO = (() => {
   // briques dont on peut apprendre la cible : un geste (molette, fader, pad XY, bouton) ou une info à afficher
   const MAPPABLE = /^(knob|fader|hfader|xy|btn|info)$/;
   const ACTS = ['playstop', 'rec', 'metro', 'undo', 'recv', 'djplay:0', 'djplay:1', 'djcue:0', 'djcue:1', 'djsync:0', 'djsync:1', 'mute:0', 'mute:1', 'mute:2', 'mute:3', 'mute:4', 'mute:5', 'mute:6', 'mute:7', 'solo:0', 'seqslot:0', 'seqslot:1', 'seqslot:2', 'seqslot:3'];
-  let LAY = [], cur = null, page = 0, edit = false, learn = false, ready = false;
+  let LAY = [], cur = null, page = 0, edit = false, learn = false, ready = false, W = 1100, H = 600, newMode = 'free';
   const persist = () => TB.lib.doc.put('interfaces', LAY).catch(() => {});
-  const newLay = (n) => ({ id: 'i' + Date.now().toString(36), n: n || 'MON INTERFACE', pages: [{ n: 'PAGE 1', b: [] }] });
+  const newLay = (n, mode) => ({ id: 'i' + Date.now().toString(36), n: n || 'MON INTERFACE', mode: mode === 'faceplate' ? 'faceplate' : 'free', pages: [{ n: 'PAGE 1', b: [] }] });
   const L = () => cur, P = () => (cur ? cur.pages[clamp(page, 0, cur.pages.length - 1)] : null);
   async function boot() {
     try { const d = await TB.lib.doc.get('interfaces'); if (Array.isArray(d)) LAY = d; } catch (e) { /* rien */ }
     if (!LAY.length) LAY = [demo()];
+    LAY.forEach((x) => { if (x.mode !== 'faceplate') x.mode = 'free'; });
     cur = LAY.find((x) => x.id === ST.persoId) || LAY[0]; ready = true; rebuild && rebuild();
   }
   // interface d'exemple : une page « live » qui montre toutes les sortes de briques
@@ -51,19 +52,21 @@ const PERSO = (() => {
     const tabs = h('div', { class: 'ps-tabs' }), canvas = h('div', { class: 'ps-cv' });
     const modeB = key(110, 34, 'k_sel', 'k_sel_on', 'ÉDITER', { aria: 'Passer en édition / en jeu' }), addB = key(110, 34, 'k_sel', 'k_sel_on', '+ BRIQUE'), menuB = key(110, 34, 'k_sel', 'k_sel_on', 'INTERFACES…');
     const learnB = key(110, 34, 'k_sel', 'k_sel_on', 'LEARN', { aria: 'Apprendre : touchez une brique puis choisissez ce qu’elle pilote ou affiche' });
+    const affB = key(110, 34, 'k_sel', 'k_sel_on', 'AFFECTATIONS', { aria: 'Voir et gérer toutes les affectations MIDI et les briques' });
     press(modeB, { tap: () => { learn = false; edit = !edit; draw(); } });
     press(addB, { tap: () => { if (edit) catalog(addB); } });
     press(menuB, { tap: () => layMenu(menuB) });
     press(learnB, { tap: () => { learn = !learn; if (learn) edit = false; toast(learn ? 'LEARN : TOUCHEZ UNE BRIQUE, PUIS CHOISISSEZ SA CIBLE' : 'LEARN COUPÉ · INTERFACE EN JEU'); draw(); } });
-    const el = h('section', { class: 'scr perso hidden' }, h('div', { class: 'ps-top kb-scr' }, tabs, h('div', { class: 'ps-sp' }), addB, menuB, learnB, modeB, h('div', { class: 'rglass' })), canvas);
+    press(affB, { tap: () => { UI.show('reglages'); REG.open('learn'); }, tip: 'MES AFFECTATIONS : la liste des mappings MIDI et des briques' });
+    const el = h('section', { class: 'scr perso hidden' }, h('div', { class: 'ps-top kb-scr' }, tabs, h('div', { class: 'ps-sp' }), addB, menuB, learnB, affB, modeB, h('div', { class: 'rglass' })), canvas);
     const live = [];   // fonctions d'affichage des briques (à chaque image)
     function draw() {
-      canvas.textContent = ''; live.length = 0; tabs.textContent = ''; modeB.setLabel(edit ? 'JOUER' : 'ÉDITER'); modeB.setOn(edit); addB.style.display = edit && !learn ? '' : 'none'; learnB.setOn(learn);
+      canvas.textContent = ''; live.length = 0; tabs.textContent = ''; const face = cur.mode === 'faceplate'; W = face ? 686 : 1100; H = face ? 666 : 600; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; canvas.classList.toggle('face', face); modeB.setLabel(edit ? 'JOUER' : 'ÉDITER'); modeB.setOn(edit); addB.style.display = edit && !learn ? '' : 'none'; learnB.setOn(learn);
       canvas.classList.toggle('edit', edit); canvas.classList.toggle('learn', learn);
       if (!cur) return;
       cur.pages.forEach((p, k) => { const b = h('button', { class: 'ps-tab' + (k === page ? ' on' : '') }, p.n); press(b, { tap: () => { page = k; draw(); }, long: () => { if (edit) pageMenu(b, k); } }); tabs.append(b); });
       if (edit) { const b = h('button', { class: 'ps-tab' }, '+ PAGE'); press(b, { tap: () => { cur.pages.push({ n: 'PAGE ' + (cur.pages.length + 1), b: [] }); page = cur.pages.length - 1; persist(); draw(); } }); tabs.append(b); }
-      for (const B of P().b) canvas.append(brick(B));
+      for (const B of P().b) { B.w = Math.min(B.w, W / G); B.h = Math.min(B.h, H / G); B.x = clamp(B.x, 0, W / G - B.w); B.y = clamp(B.y, 0, H / G - B.h); canvas.append(brick(B)); }
     }
     rebuild = draw;
 
@@ -269,6 +272,7 @@ const PERSO = (() => {
         function fill() {
           list.textContent = ''; let g = ''; const q = st.q;
           for (const [grp, n, id] of items()) {
+            if (typeof LEARNLOCK !== 'undefined' && LEARNLOCK.blocked(id)) continue;
             if (q && !(n.toLowerCase().includes(q) || id.toLowerCase().includes(q) || grp.toLowerCase().includes(q))) continue;
             if (grp !== g) { g = grp; list.append(h('div', { class: 'ps-pick-g' }, grp)); }
             list.append(pbtn(n, () => { cb(id); closePop(); }));
@@ -331,8 +335,36 @@ const PERSO = (() => {
         p.classList.add('wide'); p.append(h('div', { class: 'pop-t' }, 'INTERFACES'));
         const r = h('div', { class: 'pop-row' }); LAY.forEach((x) => r.append(pbtn(x.n, () => { use(x.id); closePop(); }, x === cur ? 'on' : ''))); p.append(r);
         const i = h('input', { class: 'mem-in', type: 'text', value: 'MON INTERFACE' }); i.addEventListener('keydown', (e) => e.stopPropagation());
-        p.append(h('div', { class: 'pop-row' }, i, pbtn('NOUVELLE', () => { const x = newLay(i.value.trim().toUpperCase()); LAY.push(x); persist(); use(x.id); closePop(); edit = true; draw(); }),
+        const ms = seg([{ n: 'LIBRE', v: 'free' }, { n: 'FACEPLATE', v: 'faceplate' }], newMode, (v) => { newMode = v; });
+        p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'GABARIT'), ms), h('div', { class: 'pop-row' }, i, pbtn('NOUVELLE', () => { const x = newLay(i.value.trim().toUpperCase(), newMode); LAY.push(x); persist(); use(x.id); closePop(); edit = true; draw(); }),
           pbtn('COPIER CELLE-CI', () => { const x = JSON.parse(JSON.stringify(cur)); x.id = 'i' + Date.now().toString(36); x.n = (i.value.trim() || cur.n + ' (COPIE)').toUpperCase(); LAY.push(x); persist(); use(x.id); closePop(); })),
+          h('div', { class: 'pop-row' }, pbtn('EXPORTER CE LAYOUT', () => {
+            try {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([JSON.stringify(cur, null, 2)], { type: 'application/json' }));
+              a.download = (cur.n || 'MON-INTERFACE').replace(/[^A-Z0-9_-]+/gi, '-') + '.json';
+              a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+            } catch (e) { toast('EXPORT IMPOSSIBLE'); }
+          }), pbtn('IMPORTER UN LAYOUT', () => {
+            const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json';
+            f.onchange = () => {
+              const z = f.files && f.files[0]; if (!z) return;
+              const r = new FileReader();
+              r.onload = () => {
+                try {
+                  const d = JSON.parse(String(r.result));
+                  const src = Array.isArray(d) ? d[0] : d;
+                  if (!src || !Array.isArray(src.pages)) throw new Error('format');
+                  const x = JSON.parse(JSON.stringify(src));
+                  x.id = 'i' + Date.now().toString(36); x.n = String(x.n || 'IMPORT').toUpperCase().slice(0, 28);
+                  x.mode = x.mode === 'faceplate' ? 'faceplate' : 'free';
+                  LAY.push(x); persist(); use(x.id); closePop(); edit = true; draw(); toast('LAYOUT IMPORTÉ');
+                } catch (e) { toast('FICHIER LAYOUT INVALIDE'); }
+              };
+              r.readAsText(z);
+            };
+            f.click();
+          })),
           h('div', { class: 'pop-row' }, pbtn('SUPPRIMER CELLE-CI', () => { if (LAY.length < 2) { toast('IL FAUT AU MOINS UNE INTERFACE'); return; } LAY = LAY.filter((x) => x !== cur); persist(); use(LAY[0].id); closePop(); }, 'warn')));
       });
     }

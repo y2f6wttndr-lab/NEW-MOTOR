@@ -42,7 +42,12 @@ TB_MODULE({
     'MODULATED': { wave: 1, acut: 0.25, ares: 0.75, envm: 0.8, adec: 0.5, pulse_width: 0.3, dist: 0.2 },
     'DISTORTED': { wave: 1, acut: 0.3, ares: 0.6, envm: 0.7, adec: 0.4, pulse_width: 0.8, dist: 0.5 },
     'SUB ROND': { wave: 0, acut: 0.3, ares: 0.2, envm: 0.15, adec: 0.6, pulse_width: 0.5, dist: 0.05 },
-    'PWM FIN': { wave: 1, acut: 0.42, ares: 0.55, envm: 0.5, adec: 0.35, pulse_width: 0.12, dist: 0.15 } },
+    'PWM FIN': { wave: 1, acut: 0.42, ares: 0.55, envm: 0.5, adec: 0.35, pulse_width: 0.12, dist: 0.15 },
+    'NEON SUB': { wave: 0, acut: 0.31, ares: 0.25, envm: 0.18, adec: 0.7, pulse_width: 0.45, dist: 0.06 },
+    'RUBAN': { wave: 1, acut: 0.45, ares: 0.6, envm: 0.55, adec: 0.32, pulse_width: 0.2, dist: 0.18 },
+    'GRAVITE': { wave: 0, acut: 0.22, ares: 0.55, envm: 0.65, adec: 0.5, pulse_width: 0.65, dist: 0.25 },
+    'PULSE LENT': { wave: 1, acut: 0.35, ares: 0.4, envm: 0.3, adec: 0.8, pulse_width: 0.35, dist: 0.12 },
+    'FUNK 84': { wave: 0, acut: 0.5, ares: 0.7, envm: 0.6, adec: 0.25, pulse_width: 0.75, dist: 0.3 } },
 
   // ---- le son, dans le worklet (texte autonome : n'utilise que E) ----
   dsp: function (E) {

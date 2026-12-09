@@ -1,7 +1,7 @@
 /* TAMBOUR·5 — interface : PROFILS DE CONTRÔLEURS (v3, étape 1). Un profil = les affectations MIDI Learn d'un appareil,
  * enregistrées sous un nom et réutilisables. Brancher un appareil dont le nom correspond à un profil le charge tout seul
  * (s'il n'a encore aucune affectation). Rangés dans le grand stockage (document « controleurs ») : ils partent avec l'export
- * de la bibliothèque. Réglages : RÉGLAGES › MES AFFECTATIONS.
+ * de la bibliothèque. Réglages : MON INTERFACE (LEARN sur chaque brique).
  * Licence : GPL-3.0 (voir CREDITS.md).
  */
 const CTLR = (() => {

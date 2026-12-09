@@ -1,0 +1,115 @@
+/* TAMBOUR·5 — LISIBILITÉ GLOBALE.
+ * Désactive la police pixel et les calques de balayage qui rendent les textes
+ * illisibles, sans toucher aux commandes ni aux couleurs.
+ * Licence : GPL-3.0. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+html body,
+html button,
+html input,
+html select,
+html textarea {
+  font-family: var(--lbl);
+}
+
+/* 8 BITS : on garde les couleurs, on enlève la police pixel et les bords carrés. */
+html.e8 .ed-inner .chip,
+html.e8 .ed-inner .chip-a,
+html.e8 .ed-inner .p4m,
+html.e8 .ed-inner .p4s,
+html.e8 .ed-inner .kx,
+html.e8 .ed-inner .lcdt,
+html.e8 .ed-inner .ak-v,
+html.e8 .ed-inner .ak-lr,
+html.e8 .ed-inner .ed-info,
+html.e8 .ed-inner .p4n,
+html.e8 .ed-inner .p4s,
+html.e8 .ed-inner .kx-l {
+  font-family: var(--lbl) !important;
+  font-size: 12px !important;
+  letter-spacing: .04em !important;
+  line-height: 1.35 !important;
+  text-shadow: none !important;
+}
+html.e8 .ed-inner .chip,
+html.e8 .ed-inner .chip-a,
+html.e8 .ed-inner .p4m,
+html.e8 .ed-inner .p4s,
+html.e8 .ed-inner .kx {
+  border-radius: 5px !important;
+  border-width: 1px !important;
+}
+html.e8 .ed-inner .cd-num,
+html.e8 .ed-inner .lcdt {
+  font-family: var(--lcd) !important;
+  font-size: 13px !important;
+}
+
+/* Calques CRT : balayage, grain, verre. On les enlève partout. */
+html.crt80 .ed-inner::after,
+html.crt80 .ed-roll,
+html.crt80 .ed-verre,
+html.crt80 .scr.pistes .ed-inner::before,
+html.crt80 .scr.pistes .ed-inner::after {
+  display: none !important;
+}
+
+/* RÉGLAGES · DÉVELOPPEUR : lecture confortable. */
+.rscreen,
+.rbody {
+  text-shadow: none !important;
+}
+.rbody {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rtitle {
+  font-size: 15px;
+  letter-spacing: .1em;
+}
+.rk {
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+.rnote,
+.rpara {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 228, 184, .92);
+}
+.rtxt {
+  font-size: 13px;
+}
+.rbtn,
+.rscreen .sbtn,
+.chip {
+  font-family: var(--lbl) !important;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-shadow: none !important;
+}
+
+/* TAMBOUR·5 — choix du rôle au démarrage. Licence : GPL-3.0. */
+.st-roles { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(80,60,40,.35); max-width: 560px; }
+.st-roles-t { font: 800 12px var(--lbl); letter-spacing: .1em; color: #6b4a2a; margin-bottom: 9px; text-align: center; }
+.st-roles-r { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-height: 168px; overflow-y: auto; }
+.st-role { border: 1px solid #8a6a44; background: linear-gradient(#f3e6cc,#d8c3a2); color: #2a1c10; border-radius: 4px; padding: 8px 11px; font: 700 11px var(--lbl); letter-spacing: .04em; cursor: pointer; }
+.st-role:active { background: #c9ad82; }
+.st-role:disabled { opacity: .5; }
+.st-roles-n { margin-top: 9px; font: 400 10px var(--lbl); line-height: 1.35; color: rgba(70,50,30,.8); text-align: center; }
+
+/* [CLAVIER] la mémoire n'est plus dans la barre du haut : elle est dans l'écran CLAVIER. */
+html .memk { display: none !important; }
+
+/* TAMBOUR·5 — TTS dans CLAVIER : contraste et hauteur utiles. */
+.pop.xwide { width: min(1120px, 96vw) !important; max-width: 96vw !important; height: auto !important; max-height: 92vh !important; overflow: auto !important; }
+.pop .par { background: #14100c !important; color: #F4DBA8 !important; padding: 12px 14px !important; border-radius: 8px; height: auto !important; flex: none !important; }
+.pop .par, .pop .par * { color: #F4DBA8 !important; }
+.pop .par .par-txt { color: #FFF0D2 !important; background: #090705 !important; border-color: #5b4528 !important; }
+.pop .par .kit-btn, .pop .par .kit-puce { color: #F4DBA8 !important; border-color: #6b5432 !important; }
+.pop .par .kit-puce.on, .pop .par .kit-btn.on { background: #E8343B !important; color: #170b07 !important; }
+.pop .par .fre-aide { color: rgba(244,219,168,.7) !important; font: 11px var(--lbl); margin-top: 5px; }
+.pop .par .par-voix { max-height: 90px; overflow-y: auto; }

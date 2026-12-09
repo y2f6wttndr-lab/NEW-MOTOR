@@ -78,7 +78,11 @@ const APRE={
  'WOLF':       {mode:4,mouth:.45,rough:.05,air:.2,sweep:.25,rate:.35,group:0,size:-6,root:67},
  'DOG BARK':   {mode:4,mouth:.8,rough:.6,air:.35,sweep:.15,rate:3.5,group:5,size:-2,root:57},
  'ROAR':       {mode:4,mouth:.9,rough:.85,air:.5,sweep:-.1,rate:.6,group:0,size:-14,root:48},
- 'PURR':       {mode:4,mouth:.2,rough:.5,air:.45,sweep:0,rate:24,group:1,size:-8,root:36}};
+ 'PURR':       {mode:4,mouth:.2,rough:.5,air:.45,sweep:0,rate:24,group:1,size:-8,root:36},
+ 'BIRD GLASS':{mode:2,press:.95,chaos:.04,size:2,sweep:.6,rate:20,group:1,temp:22,root:98},
+ 'FROG METAL':{mode:1,click:.9,q:.65,detune:.2,rate:9,group:6,temp:20,size:-2,sweep:.1,root:50},
+ 'INSECT 2':{mode:1,click:.7,q:.4,detune:.5,rate:34,group:2,temp:22,size:0,sweep:.15,root:92},
+ 'BEAST 2':{mode:4,mouth:.75,rough:.9,air:.3,sweep:-.3,rate:.45,group:3,size:-10,root:43}};
 const ASTY={
  oiseau:{n:'Oiseau',pre:['CMOS BIRD','CMOS TRILL','CANARY','CARDINAL','DOVE','OWL','PEEPER']},
  insecte:{n:'Insecte',pre:['CRICKET','TREE CRICKT','KATYDID','CICADA','CMOS BUG']},
@@ -106,7 +110,11 @@ const VPRE={// presets de mots (noms JIANT, valeurs TAMBOUR·5)
  'WORD CHOIR':{lang:1,text:'a-mor e-ter-no',buzz:.35,breath:.18,reso:.6,vmode:3,uniN:5,uniDet:12,atk:.15,rel:.6},
  'SCAT EN':{lang:2,lyric:1,buzz:.55,breath:.1,artic:.85,cons:.35,vmode:0},
  'ROBOT EN':{lang:2,text:'i am a robot',buzz:1,breath:0,rand:0,reso:.8,artic:1,vmode:1},
- 'WHISPER JA':{lang:3,text:'kaze no koe',buzz:.05,breath:.95,reso:.7,artic:.8}};
+ 'WHISPER JA':{lang:3,text:'kaze no koe',buzz:.05,breath:.95,reso:.7,artic:.8},
+ 'AME ES':{lang:1,text:'alma de mar',shift:-.1,buzz:.42,breath:.14,reso:.6,artic:.75,vmode:2,glide:.05},
+ 'NIGHT EN':{lang:2,text:'night in the city',shift:-.25,buzz:.55,breath:.08,reso:.65,artic:.85,vmode:1,glide:.02},
+ 'KAGE JA':{lang:3,text:'kage no naka',shift:.2,buzz:.35,breath:.2,reso:.7,artic:.8,vmode:2,glide:.04},
+ 'CHORALE':{lang:1,text:'o-ra-cio-nem',buzz:.3,breath:.2,reso:.55,vmode:3,uniN:6,uniDet:14,atk:.2,rel:.7}};
 /* ---------------- NAPPES ---------------- */
 const NSTY={
  supersaw:{n:'Supersaw',r:{eng:0,uni:[5,9],det:[12,28],width:[.7,1],mid:[.1,.4],sub:[0,.3],chord:[0,1,3,4,7,9],cut:[2500,9000],res:[.05,.3],atk:[.03,.2],rel:[.3,.7],chorus:[0,.3]}},

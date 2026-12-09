@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="midi-ios.js"></script>
 <title>TAMBOUR SYNTHE</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="fonts/polices.css">
 <link rel="stylesheet" href="interface/style.css">
 <link rel="stylesheet" href="interface/duo.css">
+<link rel="stylesheet" href="interface/learnlock.css">
+<link rel="stylesheet" href="interface/fxdev.css">
 <link rel="stylesheet" href="interface/faceplate.css">
 <!-- charte matières : jetons puis une feuille par matière (rien que de l'apparence) -->
 <link rel="stylesheet" href="interface/matieres/jetons.css">
@@ -27,12 +29,19 @@
 <link rel="stylesheet" href="interface/matieres/skins.css">
 <!-- nouvelle interface : composants du kit (couleurs : variables --tb-* de jetons.css) -->
 <link rel="stylesheet" href="interface/composants/kit.css">
+<link rel="stylesheet" href="interface/lisibilite.css">
+<link rel="stylesheet" href="interface/fonts.css">
+<link rel="stylesheet" href="interface/colors.css">
+<link rel="stylesheet" href="interface/crt-boot.css">
+<link rel="stylesheet" href="interface/fullscreen.css">
+<link rel="stylesheet" href="interface/matrix-modes.css">
 </head>
 <body>
 <div id="app">
 <div class="vignette" aria-hidden="true"></div>
 <div id="learn" role="status"><span></span><small>TOUCHER ICI POUR ANNULER</small></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="crt-boot" aria-hidden="true"><div class="crt-scan"></div><div class="crt-boot-word" data-text="TAMBOUR">TAMBOUR</div><div class="crt-boot-line"></div><div class="crt-boot-sub">BOÎTE À RYTHMES · 8 PISTES · MIDI</div></div>
 <div id="start"><div class="card tx-paper"><div class="st1">TAMBOUR·5</div><div class="st0">BOÎTE À RYTHMES · 8 PISTES · MIDI</div><div class="st2">TOUCHER POUR DÉMARRER</div>
 <div class="st3">Le son démarre au premier toucher (règle des navigateurs).<br>Le MIDI marche dans Chrome, Edge, Opera et dans l’app iPad ; tout reste jouable au doigt.</div></div></div>
 </div>
@@ -81,6 +90,7 @@
 <script src="interface/ui-crt.js"></script>
 <script src="interface/ui-clavier.js"></script>
 <script src="interface/ui-effets.js"></script>
+<script src="interface/ui-colors.js"></script>
 <script src="interface/ui-reglages.js"></script>
 <script src="interface/ui-dj.js"></script>
 <script src="interface/ui-duo.js"></script>
@@ -96,6 +106,10 @@
 <script src="interface/ui-reseau.js"></script>
 <script src="interface/ui-link.js"></script>
 <script src="interface/audio-test.js"></script>
+<script src="interface/ui-learnlock.js"></script>
+<script src="interface/ui-fonts.js"></script>
+<script src="interface/ui-fullscreen.js"></script>
+<script src="interface/ui-fxdev.js"></script>
 <script src="interface/ui-dev.js"></script>
 <script src="interface/ui-manettes.js"></script>
 <script src="interface/ui-dossier.js"></script>
