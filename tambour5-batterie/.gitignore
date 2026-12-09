@@ -1,0 +1,8 @@
+node_modules/
+web/
+out/
+build/
+ios/
+essais-profil/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+{
+  "appId": "com.symphonikla.tamboursynthe",
+  "appName": "TAMBOUR SYNTHE",
+  "webDir": "web",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#16110C",
+    "preferredContentMode": "mobile"
+  }
+}
