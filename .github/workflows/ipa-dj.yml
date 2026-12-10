@@ -68,14 +68,20 @@ jobs:
         run: |
           set +e
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+          echo "--- contenu de ios/App ---"
+          ls -la
+          if [ -d App.xcworkspace ]; then CONTENEUR="-workspace App.xcworkspace"; else CONTENEUR="-project App.xcodeproj"; fi
+          echo "--- conteneur Xcode : $CONTENEUR ---"
+          xcodebuild $CONTENEUR -list 2>&1 | head -40
+          xcodebuild $CONTENEUR -scheme App -configuration Release -sdk iphoneos \
+            -derivedDataPath ../../build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} build
           ST=$?
           if [ $ST -ne 0 ]; then
+            echo "--- repli : cible App via le projet, sans -destination ---"
             xcodebuild -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
-              -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+              -derivedDataPath ../../build \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
             ST=$?
           fi
