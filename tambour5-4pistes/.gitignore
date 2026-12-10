@@ -1,0 +1,8 @@
+# dépendances et sorties
+node_modules/
+ios/
+build/
+out/
+web/
+.DS_Store
+Thumbs.db

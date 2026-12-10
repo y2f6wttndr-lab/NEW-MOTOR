@@ -1,0 +1,96 @@
+# TAMBOUR 4 PISTES - un seul app, un seul workflow.
+# Compile l'IPA non signee depuis tambour5-4pistes/.
+name: IPA - TAMBOUR 4 PISTES
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'tambour5-4pistes/**'
+      - '.github/workflows/ipa-4pistes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipa-4pistes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tambour5-4pistes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verifier l'app
+        run: |
+          set -e
+          test -f index.html
+          node --check moteur/moteur.js
+          node --check moteur/engine/tambour-audio.js
+          node --check moteur/engine/worklet.js
+          node --check interface/ui-base.js
+
+      - name: Dossier web
+        run: |
+          set -e
+          rm -rf web out build
+          mkdir -p web
+          cp index.html web/
+          cp -R interface web/
+          cp -R moteur web/
+          cp -R fonts web/
+
+      - name: Dependances et projet iOS
+        run: |
+          set -e
+          npm install
+          if [ ! -d ios/App ]; then npx cap add ios; fi
+          npx cap sync ios
+          PLIST=ios/App/App/Info.plist
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'TAMBOUR 4 PISTES enregistre votre voix pour FREDONNE et la parole.'" "$PLIST" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 'TAMBOUR 4 PISTES enregistre votre voix pour FREDONNE et la parole.'" "$PLIST"
+          fi
+
+      - name: Compiler
+        run: |
+          set +e
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+          ST=$?
+          if [ $ST -ne 0 ]; then
+            xcodebuild -project App.xcodeproj -target App -configuration Release -sdk iphoneos \
+              -destination 'generic/platform=iOS' -derivedDataPath ../../build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            ST=$?
+          fi
+          exit $ST
+
+      - name: IPA
+        run: |
+          set -e
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          (cd out && zip -qry TAMBOUR-4PISTES.ipa Payload)
+          ls -lh out/TAMBOUR-4PISTES.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAMBOUR-4PISTES-ipa-${{ github.run_number }}
+          path: tambour5-4pistes/out/TAMBOUR-4PISTES.ipa
+          retention-days: 14
+

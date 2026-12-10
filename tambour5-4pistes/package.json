@@ -1,0 +1,22 @@
+{
+  "name": "tambour5-4pistes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TAMBOUR 5 — version 4 PISTES (4 moteurs actifs)",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "test": "node essais/pont.js",
+    "ipa": "bash scripts/build-ipa.sh"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "audio-ios": "file:plugins/audio-ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

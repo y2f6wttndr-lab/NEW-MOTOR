@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TAMBOUR·5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16110C">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts/polices.css">
+<link rel="stylesheet" href="interface/style.css">
+</head>
+<body>
+<div id="app">
+<div class="vignette" aria-hidden="true"></div>
+<div id="learn" role="status"><span></span><small>TOUCHER ICI POUR ANNULER</small></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="start"><div class="card tx-paper"><div class="st1">TAMBOUR·5</div><div class="st0">BOÎTE À RYTHMES · 4 PISTES · MIDI</div><div class="st2">TOUCHER POUR DÉMARRER</div>
+<div class="st3">Le son démarre au premier toucher (règle des navigateurs).<br>Le MIDI marche dans Chrome, Edge ou Opera ; sur iPad tout se joue au doigt.</div></div></div>
+</div>
+<!-- moteur (sans interface) -->
+<script src="moteur/engine/batterie.js"></script>
+<script src="moteur/aleatoire.js"></script>
+<!-- nouveau moteur audio isolé (briques interchangeables) -->
+<script src="moteur/engine/tambour-audio.js"></script>
+<script src="moteur/moteur.js"></script>
+<script src="moteur/engine/pont.js"></script>
+<!-- interface -->
+<script src="interface/params.js"></script>
+<script src="interface/controle.js"></script>
+<script src="interface/midi.js"></script>
+<script src="interface/ui-base.js"></script>
+<script src="interface/ui-pistes.js"></script>
+<script src="interface/ui-seq.js"></script>
+<script src="interface/ui-clavier.js"></script>
+<script src="interface/ui-reglages.js"></script>
+<script>
+// Sur iPad, la session audio native doit être en lecture et avec un tampon confortable
+// avant que le moteur Web Audio démarre. Le plugin est facultatif sur le web.
+function sessionAudio() {
+  try {
+    var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AudioReglages;
+    if (P) P.reglages({ tampon: 256, frequence: 48000, force: true }).catch(function () {});
+  } catch (e) { /* web */ }
+}
+sessionAudio();
+document.addEventListener('pointerdown', sessionAudio, { once: true });
+</script>
+<script>UI.boot();
+try { TB.pistes.set([1, 1, 0, 0, 1, 0, 0, 1]); } catch (e) {}</script>
+</body>
+</html>

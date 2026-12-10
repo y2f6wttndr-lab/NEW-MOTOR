@@ -1,0 +1,11 @@
+{
+  "appId": "com.symphonikla.tambour4pistes",
+  "appName": "TAMBOUR 4 PISTES",
+  "webDir": "web",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#16110C",
+    "preferredContentMode": "mobile"
+  }
+}
