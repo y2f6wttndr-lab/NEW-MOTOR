@@ -1,5 +1,6 @@
 # Normalise les fins de ligne : les sources sont en LF, y compris les .sh
 * text=auto eol=lf
+*.bat text eol=crlf
 
 *.png binary
 *.jpg binary
