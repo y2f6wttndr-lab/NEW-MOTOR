@@ -1,5 +1,5 @@
 # TAMBOUR SYNTHE - un seul app, un seul workflow.
-# Compile l'IPA non sign-e depuis tambour5-synthe/.
+# Compile l'IPA non signee depuis tambour5-synthe/.
 name: IPA - TAMBOUR SYNTHE
 
 on:
@@ -30,14 +30,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: V-rifier l'app
+      - name: Verifier l'app
         run: |
           set -e
           test -f index.html
-          node --check moteur/moteur.js
-          node --check moteur/engine/tambour-audio.js
-          node --check moteur/engine/worklet.js
-          node --check interface/ui-base.js
+          # liste deduite de index.html : elle ne peut plus se desynchroniser du projet
+          scripts=$(grep -o 'src="[^"]*\.js"' index.html | sed -e 's/^src="//' -e 's/"$//')
+          test -n "$scripts"
+          for f in $scripts; do
+            echo "verification de $f"
+            test -f "$f"
+            node --check "$f"
+          done
 
       - name: Dossier web
         run: |
@@ -50,7 +54,7 @@ jobs:
           cp -R fonts web/
           cp midi-ios.js web/
 
-      - name: D-pendances et projet iOS
+      - name: Dependances et projet iOS
         run: |
           set -e
           npm install

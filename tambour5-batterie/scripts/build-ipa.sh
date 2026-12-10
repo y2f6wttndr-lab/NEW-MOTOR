@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# TAMBOUR SYNTHE — compilation d'une IPA NON SIGNÉE sur macOS.
-#   bash scripts/build-ipa.sh   → out/TAMBOUR-SYNTHE.ipa
+# TAMBOUR BATTERIE — compilation d'une IPA NON SIGNÉE sur macOS.
+#   bash scripts/build-ipa.sh   → out/TAMBOUR-BATTERIE.ipa
 # Prérequis : macOS, Xcode 26+, Node 22+.
 # Licence : GPL-3.0.
 set -euo pipefail
@@ -27,8 +27,8 @@ npx cap sync ios
 # le micro sert à FREDONNE et à la page PAROLE
 PLIST="ios/App/App/Info.plist"
 if [ -f "$PLIST" ]; then
-  /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'TAMBOUR SYNTHE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST" 2>/dev/null || \
-  /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 'TAMBOUR SYNTHE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST"
+  /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'TAMBOUR BATTERIE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST" 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription 'TAMBOUR BATTERIE enregistre votre voix pour FREDONNE et la parole.'" "$PLIST"
 fi
 
 echo "── compilation (sans signature)"
@@ -53,6 +53,6 @@ APP="build/Build/Products/Release-iphoneos/App.app"
 [ -d "$APP" ] || { echo "✗ App.app introuvable"; exit 1; }
 mkdir -p out/Payload
 cp -R "$APP" out/Payload/
-cd out && zip -qry TAMBOUR-SYNTHE.ipa Payload
-ls -lh TAMBOUR-SYNTHE.ipa
-echo "✓ out/TAMBOUR-SYNTHE.ipa (non signée)"
+cd out && zip -qry TAMBOUR-BATTERIE.ipa Payload
+ls -lh TAMBOUR-BATTERIE.ipa
+echo "✓ out/TAMBOUR-BATTERIE.ipa (non signée)"
