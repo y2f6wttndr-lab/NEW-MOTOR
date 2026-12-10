@@ -1,6 +1,6 @@
 {
-  "appId": "com.symphonikla.tamboursynthe",
-  "appName": "TAMBOUR SYNTHE",
+  "appId": "com.symphonikla.tambourbatterie",
+  "appName": "TAMBOUR BATTERIE",
   "webDir": "web",
   "ios": {
     "contentInset": "never",

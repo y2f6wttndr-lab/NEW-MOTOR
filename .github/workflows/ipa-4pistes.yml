@@ -34,10 +34,14 @@ jobs:
         run: |
           set -e
           test -f index.html
-          node --check moteur/moteur.js
-          node --check moteur/engine/tambour-audio.js
-          node --check moteur/engine/worklet.js
-          node --check interface/ui-base.js
+          # liste deduite de index.html : elle ne peut plus se desynchroniser du projet
+          scripts=$(grep -o 'src="[^"]*\.js"' index.html | sed -e 's/^src="//' -e 's/"$//')
+          test -n "$scripts"
+          for f in $scripts; do
+            echo "verification de $f"
+            test -f "$f"
+            node --check "$f"
+          done
 
       - name: Dossier web
         run: |

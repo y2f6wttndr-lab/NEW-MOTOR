@@ -1,8 +1,8 @@
 {
-  "name": "tambour5-synthe",
+  "name": "tambour5-batterie",
   "version": "1.0.0",
   "private": true,
-  "description": "TAMBOUR SYNTHE — un synthétiseur 8 pistes assignables, interface TAMBOUR·5 d'origine, moteur audio isolé",
+  "description": "TAMBOUR BATTERIE — un synthétiseur 8 pistes assignables, interface TAMBOUR·5 d'origine, moteur audio isolé",
   "license": "GPL-3.0-only",
   "scripts": {
     "ipa": "bash scripts/build-ipa.sh",

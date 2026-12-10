@@ -1,4 +1,4 @@
-# TAMBOUR SYNTHE — 8 pistes assignables
+# TAMBOUR BATTERIE — 8 pistes assignables
 
 Application complète reprise de `www/` : **même interface TAMBOUR·5**, mêmes écrans,
 même séquenceur, même clavier, mêmes pages FREDONNE / PAROLE / SAMPLER / DJ / RÉGLAGES.
@@ -10,7 +10,7 @@ sont recâblées sur le **moteur audio isolé** `moteur/engine/`.
 Version dossier (worklet servi en HTTP) :
 
 ```bash
-cd tambour5-synthe
+cd tambour5-batterie
 node scripts/servir.js 8080
 # http://127.0.0.1:8080/
 ```
@@ -134,10 +134,10 @@ macOS + Xcode 26+, Node 22+ :
 ```bash
 npm install
 bash scripts/build-ipa.sh
-# out/TAMBOUR-SYNTHE.ipa (non signée)
+# out/TAMBOUR-BATTERIE.ipa (non signée)
 ```
 
-Le workflow [.github/workflows/ipa.yml](.github/workflows/ipa.yml) fait la même chose
+Le workflow [.github/workflows/ipa-batterie.yml](../.github/workflows/ipa-batterie.yml) fait la même chose
 sur GitHub Actions et publie l'IPA non signée en artefact. Il ajoute la clé
 `NSMicrophoneUsageDescription` (FREDONNE / parole).
 
