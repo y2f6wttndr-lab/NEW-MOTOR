@@ -1,0 +1,15 @@
+# dépendances et sorties de compilation (jamais versionnées)
+node_modules/
+web/
+ios/
+build/
+out/
+.npm-cache/
+
+# applications fabriquées par les outils (le .html unique, l'IPA)
+tambour-batterie.html
+*.ipa
+
+# divers
+.DS_Store
+Thumbs.db
